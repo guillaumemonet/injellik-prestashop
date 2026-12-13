@@ -173,8 +173,12 @@ class InjellikRecommender
 
         $limit = max(1, min(100, (int) $limit));
         $user = $context === 'user' ? InjellikIdentity::userUuid($this->context) : null;
-        $cacheKey = implode('|', [$this->context->shop->id, $strategy, implode(',', $productIds), $user, $limit]);
-        $ttl = $context === 'user' ? 60 : (int) InjellikConfig::get(InjellikConfig::CACHE_TTL);
+        // A customer who has already ordered does not see the products he bought: the API excludes them,
+        // with a call of his own. The other visitors share the cached answer.
+        $buyer = $user === null && InjellikConfig::get(InjellikConfig::HIDE_PURCHASED) && InjellikIdentity::isBuyer($this->context)
+            ? InjellikIdentity::userUuid($this->context) : null;
+        $cacheKey = implode('|', [$this->context->shop->id, $strategy, implode(',', $productIds), $user, $buyer, $limit]);
+        $ttl = $user !== null || $buyer !== null ? 60 : (int) InjellikConfig::get(InjellikConfig::CACHE_TTL);
 
         // After a refusal of the API, the cache must not display blocks before the API accepts the shop again.
         $cached = InjellikConfig::apiState($idShop) ? null : InjellikCache::get($cacheKey);
@@ -183,7 +187,7 @@ class InjellikRecommender
         }
 
         try {
-            $skus = self::extractSkus($this->callApi($strategy, $productIds, $user, $limit));
+            $skus = self::extractSkus($this->callApi($strategy, $productIds, $user, $limit, $buyer));
         } catch (InjellikApiException $e) {
             if ($e->isAccessDenied() || $e->isUnavailable()) {
                 // Suspended subscription, invalid key, or API unreachable a moment ago (error already
@@ -210,10 +214,19 @@ class InjellikRecommender
         return $ids;
     }
 
-    private function callApi($strategy, array $productIds, $user, $limit)
+    /**
+     * @param string|null $user visitor, for the "user" strategies
+     * @param string|null $buyer visitor whose purchases are excluded, for the other strategies
+     */
+    private function callApi($strategy, array $productIds, $user, $limit, $buyer = null)
     {
         $client = InjellikApiClient::forShop((int) $this->context->shop->id);
         $query = ['limit' => $limit];
+        $single = ['limit' => $limit];
+        if ($buyer !== null) {
+            $query['user_uuid'] = $buyer;
+            $single['user_uuid'] = $buyer;
+        }
         $first = $productIds ? rawurlencode((string) $productIds[0]) : '';
         if (count($productIds) > 1) {
             $query['item_sku'] = array_map('strval', array_slice($productIds, 1));
@@ -225,15 +238,18 @@ class InjellikRecommender
             case 'bought':
                 return $client->get('/api/recommendations/bought/' . $first, $query);
             case 'similar':
-                return $client->get('/api/related/' . $first, ['limit' => $limit]);
+                return $client->get('/api/related/' . $first, $single);
             case 'personalized':
                 return $client->get('/api/recommendations/user/' . rawurlencode($user), ['limit' => $limit]);
             case 'predictive':
                 return $client->post('/api/recommendations/predictive', ['user_uuid' => $user, 'limit' => $limit]);
+            case 'recently_viewed':
+                // The products of the page are not shown again.
+                return $client->get('/api/recommendations/recent/' . rawurlencode($user), ['limit' => $limit, 'item_sku' => array_map('strval', $productIds)]);
             case 'most_viewed':
-                return $client->get('/api/community-rankings/most-viewed', ['limit' => $limit]);
+                return $client->get('/api/community-rankings/most-viewed', $single);
             case 'most_bought':
-                return $client->get('/api/community-rankings/most-bought', ['limit' => $limit]);
+                return $client->get('/api/community-rankings/most-bought', $single);
         }
 
         return [];
@@ -345,6 +361,8 @@ class InjellikRecommender
             case 'personalized':
             case 'predictive':
                 return $translator->trans('Selected for you', [], $domain);
+            case 'recently_viewed':
+                return $translator->trans('Recently viewed', [], $domain);
             case 'most_viewed':
                 return $translator->trans('Most viewed products', [], $domain);
             case 'most_bought':

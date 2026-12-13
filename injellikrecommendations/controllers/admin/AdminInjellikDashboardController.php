@@ -133,6 +133,7 @@ class AdminInjellikDashboardController extends ModuleAdminController
             'colors' => self::ACTION_COLORS,
             'blocks' => $this->blocks(InjellikStats::byPlacement($idShop, $days)),
             'rankings' => $this->rankings($idShop),
+            'attribution' => $this->attribution($idShop, $days),
             'problems' => InjellikStats::recentEvents($idShop, 10, true),
             'recent' => InjellikStats::recentEvents($idShop, 15),
         ]);
@@ -219,6 +220,42 @@ class AdminInjellikDashboardController extends ModuleAdminController
         }
 
         return $rows;
+    }
+
+    /**
+     * Sales coming from the recommendations (GET /api/stats/attribution), cached 10 minutes.
+     * Null when the API is unreachable or does not know the route yet: the panel is not displayed.
+     */
+    private function attribution($idShop, $days)
+    {
+        if (!InjellikConfig::isConfigured($idShop) || InjellikConfig::isApiBlocked($idShop)) {
+            return null;
+        }
+        $cacheKey = 'attribution|' . (int) $idShop . '|' . (int) $days;
+        $cached = InjellikCache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+        try {
+            $data = InjellikApiClient::forShop($idShop)->get('/api/stats/attribution', ['days' => (int) $days]);
+        } catch (InjellikApiException $e) {
+            return null;
+        }
+        $result = [
+            'purchases' => isset($data['purchases']) ? (int) $data['purchases'] : 0,
+            'orders' => isset($data['orders']) ? (int) $data['orders'] : 0,
+            'revenue' => isset($data['revenue']) ? (float) $data['revenue'] : 0.0,
+            'total_orders' => isset($data['total_orders']) ? (int) $data['total_orders'] : 0,
+            'total_revenue' => isset($data['total_revenue']) ? (float) $data['total_revenue'] : 0.0,
+            'window_days' => isset($data['window_days']) ? (int) $data['window_days'] : 7,
+        ];
+        $result['share'] = $result['total_revenue'] > 0 ? round(100 * $result['revenue'] / $result['total_revenue'], 1) : 0.0;
+        $locale = $this->context->getCurrentLocale();
+        $result['revenue_formatted'] = $locale->formatPrice($result['revenue'], $this->context->currency->iso_code);
+        $result['share_formatted'] = $locale->formatNumber($result['share']);
+        InjellikCache::set($cacheKey, $result, 600);
+
+        return $result;
     }
 
     /**

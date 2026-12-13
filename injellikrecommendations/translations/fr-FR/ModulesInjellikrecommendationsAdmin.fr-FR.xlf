@@ -874,6 +874,50 @@
         <source>valid orders in total</source>
         <target>commandes valides au total</target>
       </trans-unit>
+      <trans-unit id="3bf4ed96b1930eaa5b8634217eecd43a">
+        <source>Recently viewed</source>
+        <target>Vus récemment</target>
+      </trans-unit>
+      <trans-unit id="88ddd002c278621cfc4b989d969a1d0f">
+        <source>Products the visitor viewed recently, the most recent first, without those bought.</source>
+        <target>Les produits consultés récemment par le visiteur, du plus récent au plus ancien, sans ceux qu'il a achetés.</target>
+      </trans-unit>
+      <trans-unit id="d53b53c88ead399bd528b07d50eda5c7">
+        <source>Below the product page block, the products the visitor viewed before.</source>
+        <target>Sous le bloc de la fiche produit, les produits que le visiteur a consultés avant.</target>
+      </trans-unit>
+      <trans-unit id="02166558ab52f248233802a799bbf199">
+        <source>Do not recommend to a customer the products he has already bought</source>
+        <target>Ne pas recommander à un client les produits qu'il a déjà achetés</target>
+      </trans-unit>
+      <trans-unit id="8012eea23adb994073df365190bc3bd7">
+        <source>Sales from the recommendations</source>
+        <target>Ventes issues des recommandations</target>
+      </trans-unit>
+      <trans-unit id="54358a914f51e1af19df8520159fe607">
+        <source>Revenue</source>
+        <target>Chiffre d'affaires</target>
+      </trans-unit>
+      <trans-unit id="875225e0d17d9d058e75f9b8a2c04a3e">
+        <source>of the tracked sales</source>
+        <target>des ventes suivies</target>
+      </trans-unit>
+      <trans-unit id="7442e29d7d53e549b78d93c46b8cdcfc">
+        <source>Orders</source>
+        <target>Commandes</target>
+      </trans-unit>
+      <trans-unit id="663fc7093256cda156e571631ddb295e">
+        <source>out of</source>
+        <target>sur</target>
+      </trans-unit>
+      <trans-unit id="d1873a71f318c4e4733240f0b5911af3">
+        <source>Products sold</source>
+        <target>Produits vendus</target>
+      </trans-unit>
+      <trans-unit id="af47210891e5a76d92605334c6d2d1a2">
+        <source>A sale comes from the recommendations when the customer clicked the product in an Injellik block in the %d days before the order. Revenue at the catalog price.</source>
+        <target>Une vente est issue des recommandations quand le client a cliqué sur le produit dans un bloc Injellik dans les %d jours précédant la commande. Chiffre d'affaires au prix catalogue.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

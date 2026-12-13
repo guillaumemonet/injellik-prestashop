@@ -40,14 +40,14 @@ Ce module connecte votre boutique à l'API **[Injellik](https://www.web-nest.fr/
 ## Fonctionnalités
 
 - **Assistant d'installation** en six étapes : connexion, synchronisation du catalogue, import de l'historique de commandes, choix des blocs.
-- **Six emplacements prêts à l'emploi** : fiche produit, panier, confirmation de commande, accueil, catégorie, plus un emplacement générique pour les widgets et les autres hooks.
-- **Sept stratégies** : consultés ensemble, achetés ensemble, produits similaires, personnalisées, clients similaires, les plus consultés, meilleures ventes. Chaque bloc a une stratégie de repli tant qu'Injellik apprend encore.
+- **Sept emplacements prêts à l'emploi** : fiche produit, vus récemment, panier, confirmation de commande, accueil, catégorie, plus un emplacement générique pour les widgets et les autres hooks.
+- **Huit stratégies** : consultés ensemble, achetés ensemble, produits similaires, personnalisées, clients similaires, vus récemment, les plus consultés, meilleures ventes. Chaque bloc a une stratégie de repli tant qu'Injellik apprend encore. Un client ne se voit pas recommander ce qu'il a déjà acheté.
 - **Intégration libre** : `{widget name='injellikrecommendations'}` dans n'importe quel template, greffe sur n'importe quel hook, template surchargeable par le thème.
 - **Aucun impact sur les performances** :
   - les blocs se chargent après la page, ce qui les rend compatibles avec les caches de page complète ;
   - les événements passent par une file locale et sont envoyés après la réponse.
 - **Résilient** : une API lente ou indisponible, ou un abonnement suspendu, ne ralentit ni ne casse jamais la boutique, y compris la validation des commandes. Les événements sont renvoyés automatiquement.
-- **Page de suivi** : état de l'API, activité, taux de clic par bloc, file d'événements, produits phares.
+- **Page de suivi** : état de l'API, ventes issues des recommandations, activité, taux de clic par bloc, file d'événements, produits phares.
 - **Respect de la vie privée** : les visiteurs sont identifiés par des identifiants pseudonymes, aucune donnée personnelle ne quitte la boutique.
 - **Multiboutique** (une clé de licence par boutique) et **multilingue** (titres par langue, interface en français et en anglais).
 
@@ -101,6 +101,7 @@ L'assistant vous guide en six étapes. Le module ajoute ensuite le menu **Injell
 | Emplacement | Hook | Produits sources | Par défaut |
 |---|---|---|---|
 | Page produit | `displayFooterProduct` | produit affiché | ✅ consultés ensemble → similaires |
+| Vus récemment | `displayFooterProduct`, après le bloc Page produit | historique du visiteur | ❌ vus récemment |
 | Panier | `displayShoppingCartFooter` | produits du panier | ✅ achetés ensemble → meilleures ventes |
 | Confirmation de commande | `displayOrderConfirmation2` | produits commandés | ✅ achetés ensemble → personnalisées |
 | Page d'accueil | `displayHome` | historique du visiteur | ❌ personnalisées → les plus consultés |
@@ -118,6 +119,7 @@ L'assistant vous guide en six étapes. Le module ajoute ensuite le menu **Injell
 | `similar` | Produits similaires | catégories, marque et prix proches | `GET /api/related/{sku}` |
 | `personalized` | Personnalisées | d'après l'activité récente du visiteur | `GET /api/recommendations/user/{uuid}` |
 | `predictive` | Clients similaires | ce qu'ont acheté les clients aux achats proches | `POST /api/recommendations/predictive` |
+| `recently_viewed` | Vus récemment | produits consultés par le visiteur, du plus récent au plus ancien | `GET /api/recommendations/recent/{uuid}` |
 | `most_viewed` | Les plus consultés | 30 derniers jours | `GET /api/community-rankings/most-viewed` |
 | `most_bought` | Meilleures ventes | 30 derniers jours | `GET /api/community-rankings/most-bought` |
 
@@ -125,7 +127,8 @@ Le module complète la liste avec la stratégie de repli si la première ne renv
 
 - les produits sources ;
 - les produits inactifs ou invisibles dans le catalogue ;
-- les produits épuisés qui ne peuvent pas être commandés (option).
+- les produits épuisés qui ne peuvent pas être commandés (option) ;
+- pour un client connecté qui a déjà commandé, les produits qu'il a achetés (option, activée par défaut). L'API les exclut : l'appel lui est propre et sa réponse est mise en cache 60 secondes pour lui seul, les autres visiteurs partagent le cache commun. « Personnalisées », « Clients similaires » et « Vus récemment » les excluent toujours.
 
 ### Widget
 
@@ -244,6 +247,7 @@ La réponse est un JSON, par exemple `{"events":{"sent":12,"failed":0,"pending":
 <p align="center"><img src="docs/screenshots/dashboard.png" alt="Page de suivi" width="860"></p>
 
 - **Santé** : connexion et latence de l'API, événements des dernières 24 h, état du catalogue, dernier passage du cron, dernière erreur.
+- **Ventes issues des recommandations** (30 jours) : chiffre d'affaires, part des ventes suivies, commandes et produits vendus. Une vente compte quand le client avait cliqué le produit dans un bloc Injellik dans les 7 jours précédant la commande (prix catalogue).
 - **Activité suivie** : événements par jour et par type sur 30 jours.
 - **Blocs de recommandations** : affichages, clics et taux de clic par emplacement.
 - **File d'événements** : envoyés, en attente, en erreur, avec deux boutons (envoyer maintenant, renvoyer les erreurs).

@@ -47,6 +47,37 @@
     </div>
   </div>
 
+  {* --- Sales from the recommendations --- *}
+  {if $injellik.attribution}
+    <div class="panel injellik-attribution">
+      <h3><i class="icon-money"></i> {l s='Sales from the recommendations' d='Modules.Injellikrecommendations.Admin'} <span class="badge">{$injellik.days|intval} {l s='days' d='Modules.Injellikrecommendations.Admin'}</span></h3>
+      <div class="row injellik-kpis">
+        <div class="col-sm-4">
+          <div class="injellik-kpi {if $injellik.attribution.purchases}is-ok{/if}">
+            <span class="injellik-kpi__label">{l s='Revenue' d='Modules.Injellikrecommendations.Admin'}</span>
+            <span class="injellik-kpi__value">{$injellik.attribution.revenue_formatted|escape:'html':'UTF-8'}</span>
+            <span class="injellik-kpi__detail">{$injellik.attribution.share_formatted|escape:'html':'UTF-8'} % {l s='of the tracked sales' d='Modules.Injellikrecommendations.Admin'}</span>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="injellik-kpi">
+            <span class="injellik-kpi__label">{l s='Orders' d='Modules.Injellikrecommendations.Admin'}</span>
+            <span class="injellik-kpi__value">{$injellik.attribution.orders|intval}</span>
+            <span class="injellik-kpi__detail">{l s='out of' d='Modules.Injellikrecommendations.Admin'} {$injellik.attribution.total_orders|intval}</span>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="injellik-kpi">
+            <span class="injellik-kpi__label">{l s='Products sold' d='Modules.Injellikrecommendations.Admin'}</span>
+            <span class="injellik-kpi__value">{$injellik.attribution.purchases|intval}</span>
+            <span class="injellik-kpi__detail">&nbsp;</span>
+          </div>
+        </div>
+      </div>
+      <p class="help-block">{l s='A sale comes from the recommendations when the customer clicked the product in an Injellik block in the %d days before the order. Revenue at the catalog price.' sprintf=[$injellik.attribution.window_days|intval] d='Modules.Injellikrecommendations.Admin'}</p>
+    </div>
+  {/if}
+
   {if $injellik.last_error}
     <div class="alert alert-warning injellik-last-error">
       <form method="post" action="{$injellik.form_url|escape:'html':'UTF-8'}" class="pull-right">

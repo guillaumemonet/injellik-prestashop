@@ -28,7 +28,7 @@ class InjellikRecommendations extends Module implements WidgetInterface
     {
         $this->name = 'injellikrecommendations';
         $this->tab = 'advertising_marketing';
-        $this->version = '2.1.2';
+        $this->version = '2.2.0';
         $this->author = 'Web-Nest';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -279,7 +279,14 @@ class InjellikRecommendations extends Module implements WidgetInterface
 
     public function hookDisplayFooterProduct($params)
     {
-        return $this->renderWidget('displayFooterProduct', $params);
+        $html = $this->renderWidget('displayFooterProduct', $params);
+        // "Recently viewed" shares the hook of the product page block, after it.
+        $recent = InjellikConfig::placement('recently_viewed');
+        if ($recent && $recent['enabled']) {
+            $html .= $this->renderWidget('displayFooterProduct', ['placement' => 'recently_viewed'] + (array) $params);
+        }
+
+        return $html;
     }
 
     public function hookDisplayShoppingCartFooter($params)

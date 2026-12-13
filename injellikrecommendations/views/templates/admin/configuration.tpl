@@ -216,6 +216,11 @@
         </div>
         <div class="form-group">
           <div class="col-lg-6 col-lg-offset-3">
+            <div class="checkbox"><label><input type="checkbox" name="hide_purchased" value="1"{if $injellik.advanced.hide_purchased} checked{/if}> {l s='Do not recommend to a customer the products he has already bought' d='Modules.Injellikrecommendations.Admin'}</label></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="col-lg-6 col-lg-offset-3">
             <div class="checkbox"><label><input type="checkbox" name="exclude_bots" value="1"{if $injellik.advanced.exclude_bots} checked{/if}> {l s='Ignore the visits of bots and crawlers' d='Modules.Injellikrecommendations.Admin'}</label></div>
           </div>
         </div>

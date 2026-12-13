@@ -286,6 +286,7 @@ class AdminInjellikConfigurationController extends ModuleAdminController
         InjellikConfig::set(InjellikConfig::TIMEOUT, max(1, min(10, (int) Tools::getValue('timeout'))));
         InjellikConfig::set(InjellikConfig::CACHE_TTL, max(0, min(86400, (int) Tools::getValue('cache_ttl'))));
         InjellikConfig::set(InjellikConfig::HIDE_OUT_OF_STOCK, (int) (bool) Tools::getValue('hide_out_of_stock'));
+        InjellikConfig::set(InjellikConfig::HIDE_PURCHASED, (int) (bool) Tools::getValue('hide_purchased'));
         InjellikConfig::set(InjellikConfig::EXCLUDE_BOTS, (int) (bool) Tools::getValue('exclude_bots'));
         InjellikConfig::set(InjellikConfig::AUTO_SYNC, (int) (bool) Tools::getValue('auto_sync'));
         InjellikCache::clear();
@@ -503,6 +504,7 @@ class AdminInjellikConfigurationController extends ModuleAdminController
                     'timeout' => (int) InjellikConfig::get(InjellikConfig::TIMEOUT),
                     'cache_ttl' => (int) InjellikConfig::get(InjellikConfig::CACHE_TTL),
                     'hide_out_of_stock' => (bool) InjellikConfig::get(InjellikConfig::HIDE_OUT_OF_STOCK),
+                    'hide_purchased' => (bool) InjellikConfig::get(InjellikConfig::HIDE_PURCHASED),
                     'exclude_bots' => (bool) InjellikConfig::get(InjellikConfig::EXCLUDE_BOTS),
                     'auto_sync' => (bool) InjellikConfig::get(InjellikConfig::AUTO_SYNC),
                 ],
@@ -592,6 +594,7 @@ class AdminInjellikConfigurationController extends ModuleAdminController
         $d = InjellikConfig::DOMAIN_ADMIN;
         $labels = [
             'product' => [$this->trans('Product page', [], $d), $this->trans('Below the product description.', [], $d)],
+            'recently_viewed' => [$this->trans('Recently viewed', [], $d), $this->trans('Below the product page block, the products the visitor viewed before.', [], $d)],
             'cart' => [$this->trans('Cart', [], $d), $this->trans('Below the cart summary, computed from the products in the cart.', [], $d)],
             'order_confirmation' => [$this->trans('Order confirmation', [], $d), $this->trans('After the order, computed from the products ordered.', [], $d)],
             'home' => [$this->trans('Home page', [], $d), $this->trans('Personalized selection on the home page.', [], $d)],

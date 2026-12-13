@@ -30,6 +30,10 @@
         <source>You may also like</source>
         <target>Vous aimerez aussi</target>
       </trans-unit>
+      <trans-unit id="3bf4ed96b1930eaa5b8634217eecd43a">
+        <source>Recently viewed</source>
+        <target>Vus récemment</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

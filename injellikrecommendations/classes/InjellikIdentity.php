@@ -28,6 +28,28 @@ class InjellikIdentity
     /** @var bool the visitor id has been created by the current request */
     private static $newVisitor = false;
 
+    /** @var array<int, bool> customers with a valid order, by id */
+    private static $buyers = [];
+
+    /**
+     * True for a logged-in customer with at least one valid order. Only these visitors get recommendations
+     * without the products they bought (a call of their own); the others share the cached answers.
+     * Guest orders are recorded under the customer id, unknown to the visit, so guests are not concerned.
+     */
+    public static function isBuyer(?Context $context = null)
+    {
+        $context = $context ?: Context::getContext();
+        if (!$context->customer || !$context->customer->id || !$context->customer->isLogged()) {
+            return false;
+        }
+        $id = (int) $context->customer->id;
+        if (!isset(self::$buyers[$id])) {
+            self::$buyers[$id] = (bool) Db::getInstance()->getValue('SELECT 1 FROM `' . _DB_PREFIX_ . 'orders` WHERE `id_customer` = ' . $id . ' AND `valid` = 1');
+        }
+
+        return self::$buyers[$id];
+    }
+
     public static function userUuid(?Context $context = null)
     {
         $context = $context ?: Context::getContext();

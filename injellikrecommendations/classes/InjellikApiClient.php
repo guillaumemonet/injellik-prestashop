@@ -98,7 +98,7 @@ class InjellikApiException extends Exception
  */
 class InjellikApiClient
 {
-    const VERSION = '2.1.2';
+    const VERSION = '2.2.0';
 
     /** @var InjellikApiClient[] */
     private static $instances = [];

@@ -28,6 +28,7 @@ class InjellikConfig
     const TIMEOUT = 'INJELLIK_TIMEOUT';
     const CACHE_TTL = 'INJELLIK_CACHE_TTL';
     const HIDE_OUT_OF_STOCK = 'INJELLIK_HIDE_OUT_OF_STOCK';
+    const HIDE_PURCHASED = 'INJELLIK_HIDE_PURCHASED';
     const EXCLUDE_BOTS = 'INJELLIK_EXCLUDE_BOTS';
     const AUTO_SYNC = 'INJELLIK_AUTO_SYNC';
     const CRON_TOKEN = 'INJELLIK_CRON_TOKEN';
@@ -77,7 +78,7 @@ class InjellikConfig
         return [
             self::API_URL, self::LICENCE_KEY, self::API_LOGIN, self::API_PASSWORD, self::JWT, self::JWT_EXPIRES,
             self::ONBOARDED, self::PLACEMENTS, self::RENDER_MODE, self::SEND_MODE, self::TIMEOUT,
-            self::CACHE_TTL, self::HIDE_OUT_OF_STOCK, self::EXCLUDE_BOTS, self::AUTO_SYNC, self::CRON_TOKEN,
+            self::CACHE_TTL, self::HIDE_OUT_OF_STOCK, self::HIDE_PURCHASED, self::EXCLUDE_BOTS, self::AUTO_SYNC, self::CRON_TOKEN,
             self::CATALOG_SYNCED_AT, self::CATALOG_COUNT, self::IMPORT_LAST_ORDER, self::IMPORT_ORDERS_AT,
             self::IMPORT_ORDERS_COUNT, self::LAST_CRON, self::LAST_ERROR, self::API_STATE,
             self::API_UNAVAILABLE_UNTIL,
@@ -100,6 +101,7 @@ class InjellikConfig
             self::TIMEOUT => 3,
             self::CACHE_TTL => 900,
             self::HIDE_OUT_OF_STOCK => 1,
+            self::HIDE_PURCHASED => 1,
             self::EXCLUDE_BOTS => 1,
             self::AUTO_SYNC => 1,
             self::CRON_TOKEN => Tools::passwdGen(32),
@@ -340,6 +342,7 @@ class InjellikConfig
             'similar' => ['context' => 'items'],
             'personalized' => ['context' => 'user'],
             'predictive' => ['context' => 'user'],
+            'recently_viewed' => ['context' => 'user'],
             'most_viewed' => ['context' => 'none'],
             'most_bought' => ['context' => 'none'],
         ];
@@ -358,6 +361,7 @@ class InjellikConfig
             'similar' => ['label' => $translator->trans('Similar products', [], $d), 'help' => $translator->trans('Products with close categories, brand and price.', [], $d), 'context' => 'items'],
             'personalized' => ['label' => $translator->trans('Personalized', [], $d), 'help' => $translator->trans('Based on the recent activity of the visitor.', [], $d), 'context' => 'user'],
             'predictive' => ['label' => $translator->trans('Customers like you', [], $d), 'help' => $translator->trans('What customers with similar purchases also bought.', [], $d), 'context' => 'user'],
+            'recently_viewed' => ['label' => $translator->trans('Recently viewed', [], $d), 'help' => $translator->trans('Products the visitor viewed recently, the most recent first, without those bought.', [], $d), 'context' => 'user'],
             'most_viewed' => ['label' => $translator->trans('Most viewed', [], $d), 'help' => $translator->trans('Most viewed products over the last 30 days.', [], $d), 'context' => 'none'],
             'most_bought' => ['label' => $translator->trans('Best sellers', [], $d), 'help' => $translator->trans('Most ordered products over the last 30 days.', [], $d), 'context' => 'none'],
         ];
@@ -373,6 +377,8 @@ class InjellikConfig
     {
         return [
             'product' => ['hook' => 'displayFooterProduct', 'enabled' => true, 'strategy' => 'viewed', 'fallback' => 'similar', 'limit' => 8, 'title' => []],
+            // Same hook as "product", displayed after it (placementForHook() gives "product" for this hook).
+            'recently_viewed' => ['hook' => 'displayFooterProduct', 'enabled' => false, 'strategy' => 'recently_viewed', 'fallback' => '', 'limit' => 4, 'title' => []],
             'cart' => ['hook' => 'displayShoppingCartFooter', 'enabled' => true, 'strategy' => 'bought', 'fallback' => 'most_bought', 'limit' => 4, 'title' => []],
             'order_confirmation' => ['hook' => 'displayOrderConfirmation2', 'enabled' => true, 'strategy' => 'bought', 'fallback' => 'personalized', 'limit' => 4, 'title' => []],
             'home' => ['hook' => 'displayHome', 'enabled' => false, 'strategy' => 'personalized', 'fallback' => 'most_viewed', 'limit' => 8, 'title' => []],
